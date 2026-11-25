@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/ebisuG/git-review-commit-v2/internal/config"
 	"github.com/ebisuG/git-review-commit-v2/internal/review"
 )
 
@@ -27,12 +28,14 @@ func TestMain2(t *testing.T) {
 }
 
 func NewMockApp(input []string) *App {
+	loader := NewStubLoader()
 	return &App{
 		reviewer:      NewStubReviewer(),
 		promptBuilder: BuildPrompt,
 		interpreter:   NewInterpreter(),
 		validater:     NewValidater(),
 		input:         input,
+		loader:        loader,
 	}
 }
 
@@ -46,4 +49,20 @@ var _ review.Reviewer = (*StubReviewer)(nil)
 
 func NewStubReviewer() *StubReviewer {
 	return &StubReviewer{}
+}
+
+type StubLoader struct{}
+
+func (s *StubLoader) Load() (*config.Config, error) {
+	return &config.Config{
+		ApiKey:           "dummy-api-key",
+		ProviderAndModel: "dummy-provider/dummy-model",
+		ReviewStyle:      "point out good part",
+	}, nil
+}
+
+var _ config.Loader = (*StubLoader)(nil)
+
+func NewStubLoader() *StubLoader {
+	return &StubLoader{}
 }
