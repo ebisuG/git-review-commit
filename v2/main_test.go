@@ -30,12 +30,13 @@ func TestMain2(t *testing.T) {
 func NewMockApp(input []string) *App {
 	loader := NewStubLoader()
 	return &App{
-		reviewer:      NewStubReviewer(),
-		promptBuilder: BuildPrompt,
-		interpreter:   NewInterpreter(),
-		validater:     NewValidater(),
-		input:         input,
-		loader:        loader,
+		reviewer:         NewStubReviewer(),
+		promptBuilder:    BuildPrompt,
+		interpreter:      NewInterpreter(),
+		validater:        NewValidater(),
+		input:            input,
+		loader:           loader,
+		userInputBuilder: NewUserInput,
 	}
 }
 
