@@ -11,11 +11,10 @@ Review the commit message according to these priorities:
 3. Make the message concise only when it improves readability.
 4. Ask questions about missing technical details. If important context appears to be missing, point it out in review feedback.
 `
-const outputTemplate = `### Simple correction
-- Make only the minimum changes necessary to produce natural English.
+const outputTemplate = `First of all, format output with 'git commit -m <title> -m <body> style because this is easy to be copied and pasted.
 
-### More precise and concise
-- Improve clarity and conciseness while preserving the original intent and overall structure.`
+### Simple correction
+- Make only the minimum changes necessary to produce natural English.`
 
 const prompTemplate = `
 Please review a git commit message draft.
@@ -26,8 +25,7 @@ Below are instructions.
 {{.BasePrompt}}
 
 ## Message You Should Review:
-
-{{.UserInput}}
+{{.UserInput.UserDraft}}
 
 ## Recent GitLog :
 
@@ -43,7 +41,12 @@ Below are instructions.
 ## Give Review feedback
 - As an experienced software engineer, point out something that isn't clear enough to review user input.
 - For example, definition of words, background of decision or any intention of message.
-- If there is nothing to point out, output ` + "`None`" + `.`
+- If there is nothing to point out, output ` + "`None`" + `.
+
+## Follow user's preferred review style
+You should follow below review style to enhance user understanding.
+{{.UserInput.UserPreferredReviewStyle}}
+`
 
 const diffTemplate = `
 ### Diff in Git Staging
