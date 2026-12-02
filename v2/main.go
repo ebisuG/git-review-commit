@@ -107,7 +107,6 @@ func (a *App) Run() error {
 	}
 
 	prompt := a.promptBuilder(userInput)
-	fmt.Println("prompt : ", prompt)
 
 	result, err := a.reviewer.Review(prompt)
 	if err != nil {
