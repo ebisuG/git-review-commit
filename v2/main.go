@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
+	"text/template"
 
 	"github.com/ebisuG/git-review-commit-v2/internal/cli"
 	"github.com/ebisuG/git-review-commit-v2/internal/config"
@@ -19,7 +21,7 @@ func NewReviewer(conf config.Loader) review.Reviewer {
 }
 
 func NewLoader() config.Loader {
-	loader := config.NewYamlLoader("config.yaml")
+	loader := config.NewYamlLoader("config.yaml", "review-style.txt")
 	return loader
 }
 
@@ -33,16 +35,37 @@ func NewValidater() cli.Validater {
 	return &validater
 }
 
-type PromptBuilder func(command cli.Command) string
+type UserInputBuilder func(command cli.Command, loader config.Loader) (prompt.UserInput, error)
 
-func BuildPrompt(command cli.Command) string {
-
-	userDraft, err := prompt.NewUserInput(command)
+func NewUserInput(command cli.Command, loader config.Loader) (prompt.UserInput, error) {
+	const ct = cli.CommandTemplate
+	tmpl, err := template.New("input").Parse(ct)
 	if err != nil {
-		fmt.Println(err)
+		return prompt.UserInput{}, err
+	}
+	var inputBuf bytes.Buffer
+	err = tmpl.Execute(&inputBuf, command)
+	if err != nil {
+		return prompt.UserInput{}, err
+	}
+	s := inputBuf.String()
+
+	conf, err := loader.Load()
+
+	if err != nil {
+		return prompt.UserInput{}, err
 	}
 
-	promptData, err := prompt.NewPromptData(userDraft)
+	var userInput prompt.UserInput
+	userInput.UserDraft = s
+	userInput.UserPreferredReviewStyle = conf.ReviewStyle
+	return userInput, nil
+}
+
+type PromptBuilder func(userInput prompt.UserInput) string
+
+func BuildPrompt(userInput prompt.UserInput) string {
+	promptData, err := prompt.NewPromptData(userInput)
 	if err != nil {
 		fmt.Println(err)
 	}
@@ -54,11 +77,13 @@ func BuildPrompt(command cli.Command) string {
 }
 
 type App struct {
-	reviewer      review.Reviewer
-	promptBuilder PromptBuilder
-	interpreter   cli.Interpreter
-	validater     cli.Validater
-	input         []string
+	reviewer         review.Reviewer
+	promptBuilder    PromptBuilder
+	interpreter      cli.Interpreter
+	validater        cli.Validater
+	input            []string
+	loader           config.Loader
+	userInputBuilder UserInputBuilder
 }
 
 type Runner interface {
@@ -76,7 +101,12 @@ func (a *App) Run() error {
 		fmt.Println(err)
 	}
 
-	prompt := a.promptBuilder(command)
+	userInput, err := a.userInputBuilder(command, a.loader)
+	if err != nil {
+		fmt.Errorf("failed to organize user input: %w", err)
+	}
+
+	prompt := a.promptBuilder(userInput)
 
 	result, err := a.reviewer.Review(prompt)
 	if err != nil {
@@ -87,21 +117,23 @@ func (a *App) Run() error {
 	return nil
 }
 
-func NewApp(loader config.Loader) *App {
+func NewApp() *App {
+	loader := NewLoader()
 
 	return &App{
-		reviewer:      NewReviewer(loader),
-		promptBuilder: BuildPrompt,
-		interpreter:   NewInterpreter(),
-		validater:     NewValidater(),
-		input:         cli.GetArgs(),
+		reviewer:         NewReviewer(loader),
+		promptBuilder:    BuildPrompt,
+		interpreter:      NewInterpreter(),
+		validater:        NewValidater(),
+		input:            cli.GetArgs(),
+		loader:           loader,
+		userInputBuilder: NewUserInput,
 	}
 }
 
 var _ Runner = (*App)(nil)
 
 func main() {
-	loader := NewLoader()
-	app := NewApp(loader)
+	app := NewApp()
 	app.Run()
 }

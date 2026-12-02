@@ -11,36 +11,36 @@ Review the commit message according to these priorities:
 3. Make the message concise only when it improves readability.
 4. Ask questions about missing technical details. If important context appears to be missing, point it out in review feedback.
 `
-const outputTemplate = `### Simple correction
-- Make only the minimum changes necessary to produce natural English.
-
-### More precise and concise
-- Improve clarity and conciseness while preserving the original intent and overall structure.`
+const outputTemplate = `
+- Use 'git commit -m <title> -m <body>' style to output because this is convenience for user. Replace placehodlers <title> and <body> with your review result.
+- Make only the minimum changes necessary to produce natural English.`
 
 const prompTemplate = `
 Please review a git commit message draft.
 Below are instructions.
 
-## Your Role :
+# Your Role :
 
 {{.BasePrompt}}
 
-## Message You Should Review:
+# Message You Should Review :
+{{.UserInput.UserDraft}}
 
-{{.UserInput}}
+# Additional Instruction of Review
+{{.UserInput.UserPreferredReviewStyle}}
 
-## Recent GitLog :
+# Recent GitLog :
 
 {{.GitLog}}
 
-## Git Diff 
+# Git Diff 
 {{.GitDiff}}
 
-## Output Formats You Should Follow:
+# Output Instructions You Should Follow:
 
 {{.OutputTemplate}}
 
-## Give Review feedback
+# Give Review feedback
 - As an experienced software engineer, point out something that isn't clear enough to review user input.
 - For example, definition of words, background of decision or any intention of message.
 - If there is nothing to point out, output ` + "`None`" + `.`
