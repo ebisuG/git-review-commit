@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/ebisuG/git-review-commit-v2/internal/config"
+	"github.com/ebisuG/git-review-commit-v2/internal/prompt"
 	"github.com/ebisuG/git-review-commit-v2/internal/review"
 )
 
@@ -30,13 +31,12 @@ func TestMain2(t *testing.T) {
 func NewMockApp(input []string) *App {
 	loader := NewStubLoader()
 	return &App{
-		reviewer:         NewStubReviewer(),
-		promptBuilder:    BuildPrompt,
-		interpreter:      NewInterpreter(),
-		validater:        NewValidater(),
-		input:            input,
-		loader:           loader,
-		userInputBuilder: NewUserInput,
+		reviewer:    NewStubReviewer(),
+		interpreter: NewInterpreter(),
+		validater:   NewValidater(),
+		input:       input,
+		loader:      loader,
+		prompter:    prompt.NewPrompter(),
 	}
 }
 
