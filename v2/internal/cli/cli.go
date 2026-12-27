@@ -44,8 +44,8 @@ func (g *GitReviewInterpreter) Interpret(input []string) (Command, error) {
 	//main body message 2."
 	if len(options) == 2 {
 		message := options[1]
-		strings.ReplaceAll(message, "\r\n", "\n")
-		if strings.Contains(message, "\n") {
+		replaced := strings.ReplaceAll(message, "\r\n", "\n")
+		if strings.Contains(replaced, "\n") {
 			lines := strings.Split(message, "\n")
 			title := lines[0]
 			var body string
@@ -92,7 +92,7 @@ func (v *GitReviewValidater) Validate(input []string) error {
 			return errors.New("first flag is invalid")
 		}
 		if len(input[2]) == 0 {
-			return errors.New("At lease, write git commit message title")
+			return errors.New("at lease, write git commit message title")
 		}
 		return nil
 	}
@@ -102,14 +102,14 @@ func (v *GitReviewValidater) Validate(input []string) error {
 			return errors.New("first flag is invalid")
 		}
 		if len(input[2]) == 0 {
-			return errors.New("At lease, write git commit message title")
+			return errors.New("at lease, write git commit message title")
 		}
 		if input[3] != "-m" {
 			return errors.New("second flag is invalid")
 		}
 		return nil
 	}
-	return errors.New("Follow format : git-review -m <title> -m <body>")
+	return errors.New("follow format : git-review -m <title> -m <body>")
 }
 
 func GetArgs() []string {

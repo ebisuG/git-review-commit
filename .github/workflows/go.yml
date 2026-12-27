@@ -59,7 +59,7 @@ jobs:
         mkdir -p dist
         EXT=""
         if [ "${{ matrix.goos }}" = "windows" ]; then EXT=".exe"; fi
-        go build -o dist/git-review-commit-${{ matrix.goos }}-${{ matrix.goarch }}${EXT} .
+        go build -trimpath -ldflags="-s -w" -o dist/git-review-commit-${{ matrix.goos }}-${{ matrix.goarch }}${EXT} .
 
     - uses: actions/upload-artifact@v7
       with:
