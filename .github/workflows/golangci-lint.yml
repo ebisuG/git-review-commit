@@ -19,7 +19,7 @@ jobs:
         with:
           go-version: stable
       - name: golangci-lintgit
-        uses: golangci/golangci-lint-action@4142a21e995c290ebc506d2009f7d12be660f01d
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           version: v2.16
           working-directory: v2
