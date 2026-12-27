@@ -25,19 +25,17 @@ type userInput struct {
 func gitDiff() (string, error) {
 	diff, err := buildDiff()
 	if err != nil {
-		fmt.Println("Cannot Find Git Diff")
-		return "", nil
+		return "", fmt.Errorf("get git diff information : %w", err)
 	}
 
 	templater, err := template.New("diff").Parse(diffTemplate)
 	if err != nil {
-		return "", fmt.Errorf("failed to read template for git diff result : %w", err)
+		return "", fmt.Errorf("read template to parse git diff information : %w", err)
 	}
 	var diffBuf bytes.Buffer
 	err = templater.Execute(&diffBuf, diff)
 	if err != nil {
-		fmt.Println("Cannot Output Git Diff")
-		return "", nil
+		return "", fmt.Errorf("inject git diff result into template : %w", err)
 	}
 
 	return diffBuf.String(), nil
