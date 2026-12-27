@@ -44,8 +44,8 @@ func (g *GitReviewInterpreter) Interpret(input []string) (Command, error) {
 	//main body message 2."
 	if len(options) == 2 {
 		message := options[1]
-		strings.ReplaceAll(message, "\r\n", "\n")
-		if strings.Contains(message, "\n") {
+		replaced := strings.ReplaceAll(message, "\r\n", "\n")
+		if strings.Contains(replaced, "\n") {
 			lines := strings.Split(message, "\n")
 			title := lines[0]
 			var body string
