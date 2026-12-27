@@ -30,6 +30,9 @@ func gitDiff() (string, error) {
 	}
 
 	templater, err := template.New("diff").Parse(diffTemplate)
+	if err != nil {
+		return "", fmt.Errorf("failed to read template for git diff result : %w", err)
+	}
 	var diffBuf bytes.Buffer
 	err = templater.Execute(&diffBuf, diff)
 	if err != nil {
