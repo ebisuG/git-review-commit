@@ -52,8 +52,7 @@ func (y *YamlLoader) Load() (*Config, error) {
 
 	reviewStyle := string(reviewStyleByte)
 
-	var config Config
-	config = Config{ApiKey: yamlConfig.ApiKey, ProviderAndModel: yamlConfig.ProviderAndModel, ReviewStyle: reviewStyle}
+	config := Config{ApiKey: yamlConfig.ApiKey, ProviderAndModel: yamlConfig.ProviderAndModel, ReviewStyle: reviewStyle}
 	return &config, nil
 }
 
